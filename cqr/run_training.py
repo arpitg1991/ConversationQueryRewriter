@@ -1,13 +1,12 @@
 
 import argparse
 import logging
-import json
 import os
 import torch
 
-from torch.utils.data import DataLoader, Dataset, RandomSampler
+from torch.utils.data import DataLoader, RandomSampler
 from tqdm import tqdm, trange
-from transformers import  GPT2Config, GPT2LMHeadModel, GPT2Tokenizer, AdamW, get_linear_schedule_with_warmup
+from transformers import GPT2LMHeadModel, GPT2Tokenizer, AdamW, get_linear_schedule_with_warmup
 
 from cqr.dataset import QueryRewriteDataset
 from cqr.utils import NUM_FOLD, set_seed, special_tokens_dict
@@ -78,10 +77,6 @@ def train(args, train_dataset, model, tokenizer, logger, cross_validate_id=-1):
             outputs = model(inputs, labels=labels)
             loss = outputs[0]  # model outputs are always tuple in transformers (see doc)
 
-            del inputs
-            del outputs
-            torch.cuda.empty_cache()
-
             if args.n_gpu > 1:
                 loss = loss.mean()  # mean() to average on multi-gpu parallel training
             if args.gradient_accumulation_steps > 1:
@@ -90,8 +85,6 @@ def train(args, train_dataset, model, tokenizer, logger, cross_validate_id=-1):
             loss.backward()
 
             tr_loss += loss.item()
-            del loss
-            torch.cuda.empty_cache()
 
             if (step + 1) % args.gradient_accumulation_steps == 0:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), args.max_grad_norm)
@@ -187,10 +180,9 @@ def main():
     # Set seed
     set_seed(args)
 
-    config_class, model_class, tokenizer_class = GPT2Config, GPT2LMHeadModel, GPT2Tokenizer
+    model_class, tokenizer_class = GPT2LMHeadModel, GPT2Tokenizer
 
     if not args.cross_validate:
-        config = config_class.from_pretrained(args.model_name_or_path)
         tokenizer = tokenizer_class.from_pretrained(args.model_name_or_path)
         tokenizer.add_special_tokens(special_tokens_dict)
         model = model_class.from_pretrained(args.model_name_or_path)
@@ -223,7 +215,6 @@ def main():
         for i in range(NUM_FOLD):
             logger.info("Training Fold #{}".format(i))
             suffix = ('-' + str(i)) if args.init_from_multiple_models else ''
-            config = config_class.from_pretrained(args.model_name_or_path + suffix)
             tokenizer = tokenizer_class.from_pretrained(args.model_name_or_path + suffix)
             tokenizer.add_special_tokens(special_tokens_dict)
             model = model_class.from_pretrained(args.model_name_or_path + suffix)

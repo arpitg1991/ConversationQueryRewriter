@@ -6,10 +6,10 @@ This repo contains data and code for SIGIR 2020 paper ["Few-Shot Generative Conv
   * [Dependencies](#dependencies)
   * [Data](#data)
     + [TREC CAsT 2019 Data](#trec-cast-2019-data)
-    + [MS MARCO Conversatioanl Search Corpus](#ms-marco-conversatioanl-search-corpus)
+    + [MS MARCO Conversational Search Corpus](#ms-marco-conversatioanl-search-corpus)
     + [Preprocess TREC CAsT 2019 Data](#preprocess-trec-cast-2019-data)
   * [Generate Weak Supervision Data](#generate-weak-supervision-data)
-    + [Filter MS MARCO Conversatioanl Search Corpus](#filter-ms-marco-conversatioanl-search-corpus)
+    + [Filter MS MARCO Conversational Search Corpus](#filter-ms-marco-conversatioanl-search-corpus)
     + [Rule-based Method](#rule-based-method)
     + [Self-learn Method](#self-learn-method)
   * [Train](#train)
@@ -63,9 +63,9 @@ cd data
 wget https://raw.githubusercontent.com/daltonj/treccastweb/master/2019/data/evaluation/evaluation_topics_v1.0.json https://raw.githubusercontent.com/daltonj/treccastweb/master/2019/data/evaluation/evaluation_topics_annotated_resolved_v1.0.tsv
 ```
 
-### MS MARCO Conversatioanl Search Corpus
+### MS MARCO Conversational Search Corpus
 
-MS MARCO Conversational Search corpus is used to genearte weak supervison data and it can be obtained from [here](https://github.com/microsoft/MSMARCO-Conversational-Search).
+MS MARCO Conversational Search corpus is used to generate weak supervision data and it can be obtained from [here](https://github.com/microsoft/MSMARCO-Conversational-Search).
 
 Use the following commands to get and unpack the Dev sessions:
 
@@ -91,9 +91,9 @@ This will generate `eval_topics.jsonl` in `data` along with 5 folds `eval_topics
 
 This section describes the steps to generate weak supervision data. You can directly use our generated files located in `data/weak_supervision_data`.
 
-### Filter MS MARCO Conversatioanl Search Corpus
+### Filter MS MARCO Conversational Search Corpus
 
-First, we need to filter the MS MARCO Conversatioanl Search corpus to keep only question-like queries. This can be done as follows:
+First, we need to filter the MS MARCO Conversational Search corpus to keep only question-like queries. This can be done as follows:
 
 ```
 python cqr/weak_supervision/filter.py --input_file data/ms_marco/marco_ann_session.dev.all.tsv --output_file data/ms_marco/marco_ann_session.dev.all.filtered.tsv
@@ -129,7 +129,7 @@ nohup python -u cqr/run_training.py --output_dir=models/query-simplifier-bs2-e4 
 
 Since we use the evaluation data of TREC CAsT 2019 to train our query simplifier, we do it in a way of k-fold cross validation as we mentioned in the paper. Therefore, this command results in 5 models from different training folds.
 
-Then apply the models on the filtered MS MARCO Conversatioanl Search data and generate weak supervision data for query rewriting model. Please note that this could be slow. For example:
+Then apply the models on the filtered MS MARCO Conversational Search data and generate weak supervision data for query rewriting model. Please note that this could be slow. For example:
 
 ```
 python cqr/weak_supervision/self_learn/generate_weak_supervision_data.py --model_path models/query-simplifier-bs2-e4 --input_file data/ms_marco/marco_ann_session.dev.all.filtered.tsv --output_file data/weak_supervision_data/self-learn.jsonl

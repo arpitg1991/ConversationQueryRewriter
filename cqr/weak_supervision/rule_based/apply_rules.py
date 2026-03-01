@@ -36,7 +36,7 @@ if __name__ == '__main__':
         ln = 0
         all_lines = fin.readlines()
         for line in tqdm.tqdm(all_lines):
-            splitted = line[:-1].split('\t')
+            splitted = line.rstrip('\n').split('\t')
             sid = splitted[0]
             queries = splitted[1:]
             last_nchks_set = set()

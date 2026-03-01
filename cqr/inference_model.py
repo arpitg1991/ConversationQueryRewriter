@@ -44,7 +44,7 @@ class InferenceModel:
         self.device = args.device
         self.length = args.length
         if self.model.config.max_position_embeddings < args.length:
-            self.length = model.config.max_position_embeddings # No generation bigger than model size 
+            self.length = self.model.config.max_position_embeddings  # No generation bigger than model size
         self.temperature = args.temperature
         self.top_p = args.top_p
 

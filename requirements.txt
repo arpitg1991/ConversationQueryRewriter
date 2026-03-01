@@ -1,3 +1,4 @@
-torch
+torch>=1.1.0
 transformers==2.3.0
-spacy
+spacy>=2.1.0
+tqdm>=4.27.0

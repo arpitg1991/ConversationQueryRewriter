@@ -2,10 +2,9 @@
 import argparse
 import json
 import logging
-import random
 import torch
 
-from tqdm import tqdm, trange
+from tqdm import tqdm
 
 from cqr.inference_model import InferenceModel
 from cqr.utils import NUM_FOLD, set_seed

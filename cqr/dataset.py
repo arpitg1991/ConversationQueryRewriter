@@ -12,15 +12,17 @@ class ConvSearchExample:
         self.pred_begin_pos = pred_begin_pos
     
     def __repr__(self):
-        print('===ConvSearchExample===')
-        print(self.topic_number + '_' + self.query_number)
-        print('-----------------------')
-        print(self.ids)
-        print('-----------------------')
-        print(self.labels)
-        print('-----------------------')
-        print(self.pred_begin_pos)
-        print('=======================')
+        return (
+            '===ConvSearchExample===\n'
+            + self.topic_number + '_' + self.query_number + '\n'
+            + '-----------------------\n'
+            + str(self.ids) + '\n'
+            + '-----------------------\n'
+            + str(self.labels) + '\n'
+            + '-----------------------\n'
+            + str(self.pred_begin_pos) + '\n'
+            + '======================='
+        )
 
 
 class QueryRewriteDataset(Dataset):
